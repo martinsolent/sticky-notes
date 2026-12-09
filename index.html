@@ -151,7 +151,7 @@ function ask(message) {
   d.showModal();
   return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }));
 }
-const colours = { Yellow:'#fff3a3', Pink:'#ffc2d6', Blue:'#bfe3ff', Green:'#c8f0b8', Orange:'#ffd3a1', Purple:'#ddccff' };
+const colours = { Yellow:'#fff3a3', Pink:'#ffc2d6', Blue:'#bfe3ff', Green:'#c8f0b8', Orange:'#ffd3a1', Purple:'#ddccff', Teal:'#b2ece3', White:'#ffffff' };
 const KEY = 'sticky-notes-v1' + (starter ? '-' + starter.id : '');
 const board = document.getElementById('board');
 const canvas = document.getElementById('canvas');
