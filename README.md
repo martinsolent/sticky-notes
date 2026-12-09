@@ -38,9 +38,11 @@ Moving a section moves everything inside it: notes, text boxes, pictures and sma
 
 A note belongs to a section when its centre is inside the border. Drag it out and it's no longer part of that section.
 
+New sections take the colour that is selected when you add them. The paint palette in the section's strip recolours it with whichever colour is selected, and the crossed circle takes the colour off again.
+
 ### Text boxes and images
 
-Add text gives you a plain box with no colour, for instructions or descriptions. Resize it from the corner.
+Add text gives you a plain box with no colour, for instructions or descriptions. Resize it from the corner. A− and A+ in its strip make the text smaller or bigger, from small print up to large titles, and the box grows to fit.
 
 Add image lets you choose a picture from your device. Large pictures are shrunk to a sensible size, and the picture keeps its proportions when you resize it. Animated GIFs appear as still images.
 
@@ -55,7 +57,14 @@ Notes, text boxes, images and sections snap to the graph paper squares and to ea
 
 Resizing sections, text boxes and images snaps to the grid as well.
 
-### Zoom, layout and dark mode
+### Moving around the board
+
+Hold the space bar and drag to pan, or drag with the middle mouse button. There is always empty space past your last item, so you can keep going. Space types a space as normal while you are writing in a note.
+
+### Grid, zoom, layout and dark mode
+
+The Grid button hides or shows the graph paper. With the grid hidden, items no longer snap to its squares, but they still line up with each other.
+
 
 Zoom with the minus and plus buttons, or hold Ctrl (Cmd on a Mac) and scroll. On a touch screen, pinch. The range is 25% to 200%, and clicking the percentage returns to 100%.
 

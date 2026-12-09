@@ -83,6 +83,21 @@ html.dark .label { color: #8d99a6; }
 .guide { position: absolute; background: #e0407a; }
 .guide.gap { background: #2f7fd1; }
 .gaplabel { position: absolute; transform: translate(-50%, -130%); font: 600 11px system-ui, sans-serif; color: #fff; background: #2f7fd1; padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+#sizer { position: absolute; left: 0; top: 0; width: 3000px; height: 2000px; pointer-events: none; visibility: hidden; }
+#board.pan, #board.pan * { cursor: grab !important; }
+#board.panning, #board.panning * { cursor: grabbing !important; }
+#board.pan textarea, #board.pan input { user-select: none; }
+#board.nogrid, html.dark #board.nogrid { background-image: none; }
+.bar button:disabled { opacity: .35; cursor: default; }
+.fs { font-weight: 700; }
+.section.filled .bar { background: rgba(0,0,0,.08); }
+html.dark .section.filled .bar { background: rgba(0,0,0,.08); }
+.section.filled .bar, .section.filled input, .section.filled .bar button, html.dark .section.filled .bar button { color: #1f2328 !important; }
+.hint { display: none; margin: 0; font-size: 12px; line-height: 1.4; color: #6b7480; }
+.hint kbd { font: inherit; border: 1px solid #bbb; border-radius: 4px; padding: 0 4px; }
+html.side .hint { display: block; }
+html.dark .hint { color: #8d99a6; }
+html.dark .hint kbd { border-color: #4a545e; }
 </style>
 </head>
 <body>
@@ -109,13 +124,15 @@ html.dark .label { color: #8d99a6; }
       <button id="reset" title="Reset zoom">100%</button>
       <button id="in" aria-label="Zoom in">+</button>
     </div>
+    <button id="grid" aria-pressed="true" title="Show or hide the graph paper grid. Snapping to the grid only happens while it is showing">Grid: On</button>
     <button id="snap" aria-pressed="true" title="Snap to the grid, to other items and to equal spacing. Hold Alt while dragging to turn it off for one move">Snap: On</button>
     <button id="theme" aria-label="Switch between light and dark mode">🌙 Dark</button>
     <button id="layout" title="Auto picks a side panel on large screens with a mouse, and a top bar on phones and tablets">Layout: Auto</button>
+    <p class="hint">Hold <kbd>Space</kbd> and drag to pan around the board.</p>
   </div>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </header>
-<main id="board" aria-label="Notes board"><div id="canvas"></div></main>
+<main id="board" aria-label="Notes board"><div id="sizer"></div><div id="canvas"></div></main>
 <script type="application/json" id="starter">null</script>
 <dialog id="dialog" aria-labelledby="question">
   <p id="question"></p>
@@ -138,6 +155,8 @@ const colours = { Yellow:'#fff3a3', Pink:'#ffc2d6', Blue:'#bfe3ff', Green:'#c8f0
 const KEY = 'sticky-notes-v1' + (starter ? '-' + starter.id : '');
 const board = document.getElementById('board');
 const canvas = document.getElementById('canvas');
+const sizer = document.getElementById('sizer');
+const SIZES = [12, 14, 16, 20, 24, 32, 40, 48, 64, 80];
 let colour = colours.Yellow, notes = [], sections = [], scale = 1;
 const SKEY = 'sticky-notes-sections-v1' + (starter ? '-' + starter.id : '');
 
@@ -151,6 +170,7 @@ function cleanSections(list) {
     w: Math.max(240, Number(z.w) || 480),
     h: Math.max(160, Number(z.h) || 360),
     title: String(z.title || ''),
+    ...(Object.values(colours).includes(z.fill) && { fill: z.fill }),
     ...(z.locked && { locked: true })
   }));
 }
@@ -162,13 +182,24 @@ function clean(list) {
     text: String(n.text || ''),
     ...(n.locked && { locked: true }),
     colour: Object.values(colours).includes(n.colour) ? n.colour : colours.Yellow,
-    ...(n.kind === 'text' && { kind: 'text', w: Math.max(160, Number(n.w) || 320), h: Math.max(60, Number(n.h) || 110) }),
+    ...(n.kind === 'text' && { kind: 'text', w: Math.max(160, Number(n.w) || 320), h: Math.max(60, Number(n.h) || 110), size: SIZES.includes(Number(n.size)) ? Number(n.size) : 16 }),
     ...(n.kind === 'image' && String(n.src).startsWith('data:image/') && { kind: 'image', src: String(n.src), w: Math.max(80, Number(n.w) || 320), ratio: Number(n.ratio) || 1 })
   }));
 }
 let full = false;
 const skipEl = (k, v) => k === 'el' ? undefined : v;
+// Keep plenty of empty space beyond the items so there is always somewhere to pan to
+function updateSize() {
+  let mx = 0, my = 0;
+  for (const o of [...notes, ...sections]) {
+    mx = Math.max(mx, o.x + (o.el ? o.el.offsetWidth : 240));
+    my = Math.max(my, o.y + (o.el ? o.el.offsetHeight : 200));
+  }
+  sizer.style.width = Math.max(3000, mx + 1500) * scale + 'px';
+  sizer.style.height = Math.max(2000, my + 1000) * scale + 'px';
+}
 function save() {
+  updateSize();
   try {
     localStorage.setItem(KEY, JSON.stringify(notes, skipEl));
     localStorage.setItem(SKEY, JSON.stringify(sections, skipEl));
@@ -195,7 +226,9 @@ addEventListener('keydown', e => { if (e.key === 'Alt') altHeld = true; });
 addEventListener('keyup', e => { if (e.key === 'Alt') altHeld = false; });
 addEventListener('blur', () => altHeld = false);
 const snapping = () => snapOn && !altHeld;
-const toGrid = v => snapping() ? Math.round(v / CELL) * CELL : v;
+let gridOn = true;
+try { gridOn = localStorage.getItem('sticky-notes-grid') !== 'off'; } catch {}
+const toGrid = v => snapping() && gridOn ? Math.round(v / CELL) * CELL : v;
 
 const guideLayer = document.createElement('div');
 guideLayer.id = 'guides';
@@ -251,8 +284,8 @@ function snap(item, x, y, skip = []) {
     if (overlapY(a, y) && overlapY(b, y) && a.x + a.w < b.x && b.x - (a.x + a.w) > w) cx.push({ pos: a.x + a.w + (b.x - a.x - a.w - w) / 2 });
     if (overlapX(a, x) && overlapX(b, x) && a.y + a.h < b.y && b.y - (a.y + a.h) > h) cy.push({ pos: a.y + a.h + (b.y - a.y - a.h - h) / 2 });
   }
-  const nx = Math.max(0, (pick(cx, x) || { pos: Math.round(x / CELL) * CELL }).pos);
-  const ny = Math.max(0, (pick(cy, y) || { pos: Math.round(y / CELL) * CELL }).pos);
+  const nx = Math.max(0, (pick(cx, x) || { pos: gridOn ? Math.round(x / CELL) * CELL : x }).pos);
+  const ny = Math.max(0, (pick(cy, y) || { pos: gridOn ? Math.round(y / CELL) * CELL : y }).pos);
 
   // Guides for everything that now lines up or is evenly spaced
   const guides = [], eq = (a, b) => Math.abs(a - b) < 0.6;
@@ -341,6 +374,21 @@ function draw(note) {
     paint.remove();
     text.placeholder = 'Type a description or instructions';
     const size = () => { el.style.width = note.w+'px'; text.style.height = note.h+'px'; };
+    const smaller = button('A−', 'Smaller text', () => step(-1)), bigger = button('A+', 'Bigger text', () => step(1));
+    smaller.classList.add('fs'); bigger.classList.add('fs');
+    bar.insertBefore(smaller, del); bar.insertBefore(bigger, del);
+    const font = () => {
+      text.style.fontSize = note.size + 'px';
+      text.style.lineHeight = note.size > 24 ? '1.15' : '1.4';
+      smaller.disabled = note.size === SIZES[0]; bigger.disabled = note.size === SIZES[SIZES.length - 1];
+    };
+    const step = d => {
+      note.size = SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(note.size) + d))];
+      font();
+      if (text.scrollHeight > text.clientHeight) { note.h = Math.ceil(text.scrollHeight); size(); }
+      save();
+    };
+    font();
     const grip = document.createElement('div');
     grip.className = 'grip'; grip.title = 'Resize text box';
     grip.onpointerdown = e => {
@@ -355,6 +403,7 @@ function draw(note) {
     el.classList.add('locked');
     text.readOnly = true; bar.tabIndex = -1; bar.onpointerdown = bar.onkeydown = null;
     el.querySelector('.grip')?.remove(); del.remove(); paint.remove();
+    bar.querySelectorAll('.fs').forEach(b => b.remove());
   }
   canvas.append(el);
   return text;
@@ -406,9 +455,14 @@ function drawSection(z) {
   });
   const handle = document.createElement('span');
   handle.textContent = '✥';
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+  const paintFill = () => { el.style.background = z.fill ? hexA(z.fill, .5) : ''; el.classList.toggle('filled', !!z.fill); };
+  const fillBtn = button('🎨', 'Colour this section with the selected colour', () => { z.fill = colour; paintFill(); save(); });
+  const clearBtn = button('⊘', 'Remove the section colour', () => { delete z.fill; paintFill(); save(); });
   bar.style.justifyContent = 'flex-start';
-  del.style.marginLeft = 'auto';
-  bar.append(handle, title, del);
+  fillBtn.style.marginLeft = 'auto';
+  bar.append(handle, title, fillBtn, clearBtn, del);
+  paintFill();
 
   // Returns a function that shifts the section and the notes it held at the start
   const mover = useSnap => {
@@ -439,17 +493,17 @@ function drawSection(z) {
   if (z.locked) {
     el.classList.add('locked');
     title.readOnly = true; bar.tabIndex = -1; bar.onpointerdown = bar.onkeydown = null;
-    del.remove(); grip.remove(); handle.remove();
+    del.remove(); grip.remove(); handle.remove(); fillBtn.remove(); clearBtn.remove();
   }
   place();
   canvas.append(el);
   return title;
 }
-function render() { canvas.replaceChildren(guideLayer); sections.forEach(drawSection); notes.forEach(draw); restack(); }
+function render() { canvas.replaceChildren(guideLayer); sections.forEach(drawSection); notes.forEach(draw); restack(); updateSize(); }
 
 document.getElementById('addSection').onclick = () => {
   const step = (sections.length % 6) * 30;
-  const z = { x: board.scrollLeft/scale+30+step, y: board.scrollTop/scale+30+step, w: 480, h: 360, title: '' };
+  const z = { x: board.scrollLeft/scale+30+step, y: board.scrollTop/scale+30+step, w: 480, h: 360, title: '', fill: colour };
   sections.push(z); drawSection(z).focus(); restack(); save();
 };
 
@@ -469,7 +523,7 @@ document.getElementById('add').onclick = () => {
 };
 document.getElementById('addText').onclick = () => {
   const step = (notes.length % 6) * 24;
-  const note = { kind: 'text', x: board.scrollLeft/scale+20+step, y: board.scrollTop/scale+20+step, w: 320, h: 110, text: '', colour: colours.Yellow };
+  const note = { kind: 'text', x: board.scrollLeft/scale+20+step, y: board.scrollTop/scale+20+step, w: 320, h: 110, size: 16, text: '', colour: colours.Yellow };
   notes.push(note); draw(note).focus(); save();
 };
 const picture = document.getElementById('picture');
@@ -520,6 +574,7 @@ function zoom(next, cx = board.clientWidth / 2, cy = board.clientHeight / 2) {
   const x = (board.scrollLeft + cx) / scale, y = (board.scrollTop + cy) / scale;
   scale = next;
   canvas.style.transform = `scale(${scale})`;
+  updateSize();
   board.style.setProperty('--cell', 24 * scale + 'px');
   board.scrollLeft = x * scale - cx;
   board.scrollTop = y * scale - cy;
@@ -547,6 +602,51 @@ board.addEventListener('touchmove', e => {
 }, { passive: false });
 board.addEventListener('touchend', () => pinch = 0);
 board.addEventListener('touchcancel', () => pinch = 0);
+// Pan: hold Space and drag, or drag with the middle mouse button
+let spaceDown = false, panning = null;
+const typingIn = t => t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && t.type !== 'file'));
+const setPan = on => { spaceDown = on; board.classList.toggle('pan', on); };
+addEventListener('keydown', e => {
+  if (e.code !== 'Space' || typingIn(e.target) || document.getElementById('dialog').open || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  setPan(true);
+});
+addEventListener('keyup', e => {
+  if (e.code !== 'Space' || typingIn(e.target)) return;
+  e.preventDefault();
+  setPan(false);
+});
+addEventListener('blur', () => setPan(false));
+board.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+board.addEventListener('pointerdown', e => {
+  if (!(spaceDown && e.button === 0) && e.button !== 1) return;
+  e.preventDefault(); e.stopPropagation();
+  panning = { id: e.pointerId, x: e.clientX, y: e.clientY, left: board.scrollLeft, top: board.scrollTop };
+  board.setPointerCapture(e.pointerId);
+  board.classList.add('panning');
+}, true);
+board.addEventListener('pointermove', e => {
+  if (!panning || e.pointerId !== panning.id) return;
+  board.scrollLeft = panning.left - (e.clientX - panning.x);
+  board.scrollTop = panning.top - (e.clientY - panning.y);
+});
+const endPan = () => { panning = null; board.classList.remove('panning'); };
+board.addEventListener('pointerup', endPan);
+board.addEventListener('pointercancel', endPan);
+
+const gridBtn = document.getElementById('grid');
+function showGrid() {
+  board.classList.toggle('nogrid', !gridOn);
+  gridBtn.textContent = 'Grid: ' + (gridOn ? 'On' : 'Off');
+  gridBtn.setAttribute('aria-pressed', gridOn);
+}
+gridBtn.onclick = () => {
+  gridOn = !gridOn;
+  try { localStorage.setItem('sticky-notes-grid', gridOn ? 'on' : 'off'); } catch {}
+  showGrid();
+};
+showGrid();
+
 function download(name, type, content) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([content], { type }));
