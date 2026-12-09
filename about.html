@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky Notes: about and how to use it</title>
+<meta name="description" content="Sticky Notes is a drag and drop sticky note board for sorting ideas and running classroom activities. Watch the walkthrough and read how it works.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f6f8fa; --card:#fff; --text:#1f2328; --muted:#59636e; --line:#d1d9e0; --accent:#0969da; --accent-text:#fff; --note:#fff3a3; --note-line:#c9b84a; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d1117; --card:#151b23; --text:#e6edf3; --muted:#9198a1; --line:#30363d; --accent:#4493f8; --accent-text:#0d1117; --note-line:#8a7d2b; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible, video:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 8px 14px; z-index: 10; }
+.skip:focus { left: 8px; top: 8px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+header.top { background: var(--card); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 12px; padding-bottom: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--text); text-decoration: none; margin-right: auto; }
+.brand i { width: 24px; height: 24px; background: var(--note); border: 1px solid var(--note-line); border-radius: 3px; box-shadow: 2px 2px 0 rgba(0,0,0,.18); transform: rotate(-6deg); }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; font-weight: 500; font-size: 16px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
+.btn.primary:hover { filter: brightness(1.08); }
+
+.hero { padding: 48px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 36px; align-items: center; }
+h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.12; margin: 0 0 16px; letter-spacing: -.5px; }
+.lead { font-size: 20px; color: var(--muted); margin: 0 0 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.shot { margin: 0; }
+.shot img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); background: var(--card); }
+.shot figcaption { color: var(--muted); font-size: 15px; margin-top: 8px; }
+
+section { padding: 40px 0; }
+section + section { border-top: 1px solid var(--line); }
+h2 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.3px; }
+.sub { color: var(--muted); margin: 0 0 24px; max-width: 62ch; }
+
+.video { max-width: 900px; }
+video { width: 100%; height: auto; display: block; border-radius: 12px; background: #000; border: 1px solid var(--line); aspect-ratio: 16 / 9; }
+.video p { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+details.transcript { margin-top: 12px; }
+details.transcript h3 { font-size: 16px; margin: 6px 0 2px; color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; }
+.card p { margin: 0; color: var(--muted); font-size: 16px; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: 760px; }
+.steps li { counter-increment: s; display: flex; gap: 14px; align-items: flex-start; }
+.steps li::before { content: counter(s); flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--note); color: #1f2328; border: 1px solid var(--note-line); font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
+
+.guide { max-width: 800px; margin-top: 28px; display: grid; gap: 8px; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px; }
+details[open] { padding-bottom: 14px; }
+summary { cursor: pointer; font-weight: 700; padding: 13px 0; }
+details p, details ul, details ol { margin: 0 0 10px; }
+details ul, details ol { padding-left: 22px; }
+details li { margin-bottom: 4px; }
+kbd { font: 500 14px/1 "DM Sans", system-ui, sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 2px 6px; background: var(--bg); }
+
+.gallery { display: grid; grid-template-columns: 1.4fr 1.4fr .6fr; gap: 16px; align-items: start; }
+.gallery .shot img { box-shadow: none; }
+
+.twoup { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; max-width: 900px; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 16px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+footer .links { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+@media (max-width: 800px) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: 1fr 1fr; }
+  .gallery .shot:last-child { grid-column: span 2; max-width: 260px; }
+  .lead { font-size: 18px; }
+  footer .links { margin-left: 0; }
+}
+@media (max-width: 480px) { header.top nav { width: 100%; } header.top nav .btn { flex: 1; text-align: center; padding: 9px 8px; font-size: 15px; } .gallery { grid-template-columns: 1fr; } .gallery .shot:last-child { grid-column: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="about.html"><i aria-hidden="true"></i>Sticky Notes</a>
+    <nav aria-label="Main">
+      <a class="btn" href="https://github.com/martinsolent/sticky-notes">Back to the repository</a>
+      <a class="btn primary" href="index.html">Open Sticky Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Sticky notes you can drag, group and line up</h1>
+        <p class="lead">A board for sorting ideas, planning work and running classroom activities. It's one page with no sign-in, and it works on a laptop, tablet or phone.</p>
+        <div class="actions">
+          <a class="btn primary" href="index.html">Open Sticky Notes</a>
+          <a class="btn" href="#video">Watch the walkthrough</a>
+          <a class="btn" href="https://github.com/martinsolent/sticky-notes">Back to the repository</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="assets/board.jpg" width="1280" height="720" alt="Sticky Notes with three sections called To do, Doing and Done, each holding coloured notes, beside the control panel.">
+      </figure>
+    </div>
+  </div>
+
+  <section id="video">
+    <div class="wrap">
+      <h2>Watch the walkthrough</h2>
+      <p class="sub">Under two minutes, showing each part of the app being used.</p>
+      <div class="video">
+        <video controls preload="metadata" poster="assets/board.jpg">
+          <source src="walkthrough.mp4" type="video/mp4">
+          <track kind="captions" src="walkthrough.vtt" srclang="en" label="English">
+          Your browser can't play this video. The transcript below has the same information.
+        </video>
+        <p>1 minute 50 seconds, with a narrator. Captions are available from the video controls.</p>
+        <details class="transcript">
+          <summary>Read the transcript</summary>
+          <h3>What it is</h3>
+          <p>This is Sticky Notes, a simple board for sorting ideas, planning work and running group activities. It&#x27;s a single page. You can use it online, or download it and open it on your own computer.</p>
+          <h3>Add notes</h3>
+          <p>Pick a colour, then press Add note and start typing. To move a note, drag the strip along its top. The paint palette on a note changes it to the colour you&#x27;ve selected, and the cross deletes it.</p>
+          <h3>Sections</h3>
+          <p>Sections give the board some structure. Add one, give it a title like To do or Done, and drag notes in. A blue outline shows where a note will land. When you move a section, everything inside it moves too. Drag the corner to make it bigger.</p>
+          <h3>Text and images</h3>
+          <p>Text boxes are for instructions and descriptions. Add image lets you upload a picture, and you can resize it from its corner. Both can sit anywhere on the board, including inside a section.</p>
+          <h3>Snapping</h3>
+          <p>Everything snaps to the grid and to the other items. Pink lines show when edges line up, and a blue label shows the gap between two items, so rows stay evenly spaced. Hold Alt to skip snapping for one move, or switch it off with the Snap button.</p>
+          <h3>Zoom and layout</h3>
+          <p>Zoom with the plus and minus buttons, or hold Control or Command and scroll. On a touch screen, pinch. On a large screen the controls sit in a side panel, and on a phone or tablet they move to the top. There&#x27;s a dark mode too.</p>
+          <h3>Student activities</h3>
+          <p>If you&#x27;re teaching, set up a starting board with your instructions, images and sections, then choose Save activity. Students get your layout locked in place, with sticky notes of their own to move and write on. Save my work gives them a file to hand in.</p>
+          <h3>Saving</h3>
+          <p>Your board saves in the browser as you go. Use Export to keep a copy, or to move it to another device. That&#x27;s Sticky Notes. You&#x27;ll find the link to open it just below this video.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What it does</h2>
+      <p class="sub">Everything sits on a graph paper canvas that you can zoom and move around.</p>
+      <div class="cards">
+        <div class="card"><h3>Notes in six colours</h3><p>Pick a colour, add a note and type. You can recolour any note later with the paint palette on it.</p></div>
+        <div class="card"><h3>Sections that hold their contents</h3><p>Give a group of notes a titled border. Move the section and everything inside moves with it, including smaller sections nested inside.</p></div>
+        <div class="card"><h3>Text boxes and pictures</h3><p>Put instructions or a brief on the board in a text box, and upload images to sit alongside the notes.</p></div>
+        <div class="card"><h3>Lines up properly</h3><p>Items snap to the grid and to each other. Guide lines show what is aligned, and labels show the gap between items so rows stay even.</p></div>
+        <div class="card"><h3>Fits the screen you're on</h3><p>Zoom from 25% to 200%. The controls sit in a side panel on large screens and a bar across the top on phones and tablets. There's a dark mode as well.</p></div>
+        <div class="card"><h3>Ready-made class activities</h3><p>Set up a starting board, save it as a file and give it to students. Your instructions stay locked in place while they add and move their own notes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How to use it</h2>
+      <p class="sub">Start with these steps, then open the sections below for the details.</p>
+      <ol class="steps">
+        <li><span>Choose a colour from the circles.</span></li>
+        <li><span>Press <strong>Add note</strong> and start typing.</span></li>
+        <li><span>Drag the strip along the top of the note to move it.</span></li>
+        <li><span>Press <strong>Add section</strong> to draw a titled border, then drag notes into it.</span></li>
+        <li><span>Use <strong>Add text</strong> for instructions and <strong>Add image</strong> for pictures.</span></li>
+        <li><span>Press <strong>Export</strong> when you want to keep a copy.</span></li>
+      </ol>
+
+      <div class="guide">
+        <details>
+          <summary>Notes</summary>
+          <p>Add note puts a new note on the board in the colour you've selected. Drag the top strip to move it. If you click the strip and then use the arrow keys, the note moves in small steps.</p>
+          <p>The paint palette on a note changes it to whichever colour is selected at that moment. The cross deletes it, and asks first if the note has writing on it.</p>
+        </details>
+        <details>
+          <summary>Sections</summary>
+          <p>Add section draws a bordered area. Type a title into its top strip, such as To do or Done. When you drag a note over a section, a blue dashed outline shows where it will land.</p>
+          <p>Moving a section moves everything inside it: notes, text boxes, pictures and smaller sections. Drag the triangle in the bottom right corner to resize it. Deleting a section leaves its contents on the board.</p>
+          <p>A note belongs to a section when its centre is inside the border. Drag it out and it's no longer part of that section.</p>
+        </details>
+        <details>
+          <summary>Text boxes and images</summary>
+          <p>Add text gives you a plain box with no colour, for instructions or descriptions. Resize it from the corner.</p>
+          <p>Add image lets you choose a picture from your device. Large pictures are shrunk to a sensible size, and the picture keeps its proportions when you resize it. Animated GIFs appear as still images.</p>
+        </details>
+        <details>
+          <summary>Snapping and guide lines</summary>
+          <ul>
+            <li>Pink lines show when edges or centres line up with another item.</li>
+            <li>A blue label shows the gap between two items in pixels. Items snap to gaps already used elsewhere on the board, or to the middle point between two neighbours.</li>
+            <li>Hold <kbd>Alt</kbd> while dragging to skip snapping for that move.</li>
+            <li>The Snap button switches it on or off, and the board remembers your choice.</li>
+          </ul>
+          <p>Resizing sections, text boxes and images snaps to the grid too.</p>
+        </details>
+        <details>
+          <summary>Zoom, layout and dark mode</summary>
+          <p>Zoom with the minus and plus buttons, or hold <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on a Mac) and scroll. On a touch screen, pinch. Clicking the percentage returns to 100%.</p>
+          <p>The Layout button cycles through Auto, Side and Top. Auto uses a side panel on wide screens with a mouse or trackpad, and a bar across the top on phones and tablets. The Dark button switches colour scheme, and the first time you visit it follows your device's setting.</p>
+        </details>
+        <details>
+          <summary>Saving, export and import</summary>
+          <p>The board saves in your browser automatically as you work. Clearing your browsing data will remove it, so export a copy of anything you want to keep.</p>
+          <ul>
+            <li>Export downloads the board as a file called <code>sticky-notes.json</code>.</li>
+            <li>Import loads one of those files, and asks before replacing the board you have open.</li>
+            <li>Clear all empties the board, after asking.</li>
+          </ul>
+          <p>Pictures take up the most room. If the browser runs out of space, the app tells you.</p>
+        </details>
+        <details id="activity">
+          <summary>Running a class activity</summary>
+          <ol>
+            <li>Set up the board the way you want students to find it: instructions in text boxes, any pictures, sections as headings, and any starter sticky notes.</li>
+            <li>Press Save activity. A file called <code>activity.html</code> downloads.</li>
+            <li>Share that file with your students, for example through your VLE. They download it and open it in a browser.</li>
+          </ol>
+          <p>Students see your board with the text boxes, pictures and sections locked in place. The sticky notes, including any starter ones, can be moved, edited and recoloured, and students can add their own.</p>
+          <p>When they've finished, Save my work gives them a file called <code>my-work.html</code> to hand in. Opening it in a browser shows their board. Start again returns them to your original setup.</p>
+          <p>Opening <code>activity.html</code> shows the student version, so keep your own board for making changes and save a new activity each time. Exporting your board is worth doing too, so you can come back to it later.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <h2>A closer look</h2>
+      <p class="sub">Guide lines while dragging, dark mode, and the phone layout.</p>
+      <div class="gallery">
+        <figure class="shot"><img src="assets/snap.jpg" width="1280" height="720" loading="lazy" alt="Three notes in a row with pink alignment lines and a blue label showing a 40 pixel gap between two of them."><figcaption>Guide lines and gap labels appear while you drag.</figcaption></figure>
+        <figure class="shot"><img src="assets/dark.jpg" width="1280" height="720" loading="lazy" alt="The same board in dark mode, with the notes keeping their colours."><figcaption>Dark mode. The notes keep their colours.</figcaption></figure>
+        <figure class="shot"><img src="assets/phone.jpg" width="780" height="1560" loading="lazy" alt="Sticky Notes on a phone, with the controls in a bar across the top and a section below."><figcaption>On a phone the controls move to the top.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="where">
+    <div class="wrap">
+      <h2>Online or on your own computer</h2>
+      <div class="twoup">
+        <div class="card"><h3>Open it online</h3><p>Use the <a href="index.html">Open Sticky Notes</a> link. Nothing to sign in to.</p></div>
+        <div class="card"><h3>Keep a copy</h3><p>Download <a href="https://github.com/martinsolent/sticky-notes/blob/main/index.html"><code>index.html</code></a> from the repository (use the download button on that page) and open it in a browser. It works without an internet connection.</p></div>
+      </div>
+      <p class="sub" style="margin-top:16px">Each browser keeps its own boards, and an online copy and a downloaded copy are separate places. To move a board between them, use Export and Import.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Sticky Notes</span>
+    <div class="links">
+      <a class="btn primary" href="index.html">Open Sticky Notes</a>
+      <a class="btn" href="https://github.com/martinsolent/sticky-notes">Back to the repository</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
