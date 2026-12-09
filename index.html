@@ -604,7 +604,7 @@ board.addEventListener('touchend', () => pinch = 0);
 board.addEventListener('touchcancel', () => pinch = 0);
 // Pan: hold Space and drag, or drag with the middle mouse button
 let spaceDown = false, panning = null;
-const typingIn = t => t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && t.type !== 'file'));
+const typingIn = t => t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && t.type !== 'file') || (t.tagName === 'BUTTON' && t.matches(':focus-visible')));
 const setPan = on => { spaceDown = on; board.classList.toggle('pan', on); };
 addEventListener('keydown', e => {
   if (e.code !== 'Space' || typingIn(e.target) || document.getElementById('dialog').open || e.ctrlKey || e.metaKey) return;
@@ -617,6 +617,8 @@ addEventListener('keyup', e => {
   setPan(false);
 });
 addEventListener('blur', () => setPan(false));
+// After a mouse click, let go of the button's focus so Space pans instead of pressing it again
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); }, true);
 board.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
 board.addEventListener('pointerdown', e => {
   if (!(spaceDown && e.button === 0) && e.button !== 1) return;
